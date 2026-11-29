@@ -180,6 +180,34 @@ def test_import_analysis_list_endpoint(client, operator_headers):
         assert "analyzed_by" in item
         assert "analysis_result" in item
 
+
+def test_import_analysis_delete_endpoint(client, operator_headers):
+    """Test deleting a saved import analysis record."""
+    # First save an analysis
+    dummy_elf = b"\x7fELF\x02\x01\x01\x00" + b"\x00" * 128
+    files = {"file": ("test_binary.elf", io.BytesIO(dummy_elf), "application/octet-stream")}
+    
+    res1 = client.post("/api/v1/imports/analyze", files=files, headers=operator_headers)
+    assert res1.status_code == 200
+    report1 = res1.json()
+    save_res1 = client.post("/api/v1/imports/analyze/save", json=report1, headers=operator_headers)
+    assert save_res1.status_code == 200
+    saved1 = save_res1.json()
+    analysis_id = saved1["id"]
+    
+    # Delete the saved analysis
+    delete_res = client.delete(f"/api/v1/imports/analyze/saved/{analysis_id}", headers=operator_headers)
+    assert delete_res.status_code == 204
+    
+    # Verify it's deleted
+    list_res = client.get("/api/v1/imports/analyze/saved", headers=operator_headers)
+    saved_list = list_res.json()
+    assert not any(a["id"] == analysis_id for a in saved_list)
+    
+    # Delete a non-existent analysis (should return 404)
+    delete_res2 = client.delete("/api/v1/imports/analyze/saved/999999", headers=operator_headers)
+    assert delete_res2.status_code == 404
+    assert "not found" in delete_res2.json()["detail"].lower()
 def test_evaluations_run_endpoint(client, operator_headers):
     """Test benchmark evaluation runner endpoint."""
     res = client.post("/api/v1/evaluations/run", json={}, headers=operator_headers)

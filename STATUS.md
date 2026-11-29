@@ -2,7 +2,7 @@
 
 Work in progress; not a release-readiness or successful QA claim.
 
-Version: 1.38.0
+Version: 1.39.0
 
 ## Outstanding findings
 
