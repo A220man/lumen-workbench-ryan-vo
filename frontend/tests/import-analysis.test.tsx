@@ -128,3 +128,27 @@ describe("ImportAnalysis Component", () => {
     expect(screen.getByText("pending")).toBeInTheDocument()
   })
 })
+
+it("listSavedImportAnalyses returns expected shape", async () => {
+    vi.spyOn(api, "listSavedImportAnalyses").mockResolvedValue([
+      {
+        id: 1,
+        title_name: "Test Title",
+        status: "completed",
+        imported_at: "2024-01-15T10:30:00Z",
+        analyzed_by: "test@test.com",
+        analysis_result: '{"coverage": 0.95}',
+      } as ImportRecordResponse,
+    ])
+
+    const result = await api.listSavedImportAnalyses()
+
+    expect(result).toHaveLength(1)
+    expect(result[0]).toMatchObject({
+      id: 1,
+      title_name: "Test Title",
+      status: "completed",
+    })
+    expect(typeof result[0].analysis_result).toBe("string")
+    expect(result[0].analyzed_by).toBe("test@test.com")
+  })
