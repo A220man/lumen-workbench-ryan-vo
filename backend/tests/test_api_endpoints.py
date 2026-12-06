@@ -507,3 +507,11 @@ def test_first_light_presets_endpoint(client, operator_headers):
     assert "stops 1-12 fixed" in names
     main_preset = next(p for p in presets if p["name"] == "main (no fixes)")
     assert main_preset["applied_prs"] == []
+
+def test_import_analysis_list_endpoint_empty(client, operator_headers):
+    """Test listing saved import analysis records when no analyses are saved."""
+    list_res = client.get("/api/v1/imports/analyze/saved", headers=operator_headers)
+    assert list_res.status_code == 200
+    saved_list = list_res.json()
+    assert isinstance(saved_list, list)
+    assert len(saved_list) == 0

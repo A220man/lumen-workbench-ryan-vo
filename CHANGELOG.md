@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.41.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.40.1 — WIP checkpoint
+
+### Added
+- **Empty list state test**: Added `test_import_analysis_list_endpoint_empty` test verifying GET /imports/analyze/saved returns empty list when no import analysis records exist
+
+### Tests
+- Backend: 60 tests pass (added empty-state test for import analysis list endpoint)
+# Changelog
+
 ## 1.40.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
