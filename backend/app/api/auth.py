@@ -4,6 +4,7 @@ import logging
 from datetime import datetime,timezone,timedelta
 from typing import Any,Dict,List,Optional
 import jwt
+from jwt.jwk import OctetJWK
 from pydantic import BaseModel
 from fastapi import APIRouter,Depends,HTTPException,status
 from fastapi.security import HTTPAuthorizationCredentials,HTTPBearer
@@ -29,12 +30,14 @@ class CallbackRequest(BaseModel):
 
 def create_token(user_id:str,email:str,name:str,role:str,expires_delta:Optional[timedelta]=None)->str:
     delta=expires_delta or timedelta(seconds=settings.session_ttl_seconds)
-    payload={"sub":user_id,"email":email,"name":name,"role":role,"iss":settings.oidc_audience or"lumen","aud":settings.oidc_audience or"lumen","iat":datetime.now(timezone.utc),"exp":datetime.now(timezone.utc)+delta}
-    return jwt.encode(payload,settings.secret_key,algorithm="HS256")
+    # Build payload with timestamp integers for JSON serialization compatibility
+    payload={"sub":user_id,"email":email,"name":name,"role":role,"iss":settings.oidc_audience or"lumen","aud":settings.oidc_audience or"lumen","iat":int(datetime.now(timezone.utc).timestamp()),"exp":int((datetime.now(timezone.utc)+delta).timestamp())}
+    key = OctetJWK(key=settings.secret_key.encode() if isinstance(settings.secret_key, str) else settings.secret_key)
+    return jwt.JWT().encode(payload, key)
 
 def decode_token(token:str)->Dict[str,Any]:
-    try:return jwt.decode(token,settings.secret_key,algorithms=["HS256"],audience=settings.oidc_audience or"lumen",options={"verify_aud":bool(settings.oidc_audience),"verify_exp":True})
-    except jwt.PyJWTError as e:raise HTTPException(status.HTTP_401_UNAUTHORIZED,f"Invalid or expired token: {str(e)}",headers={"WWW-Authenticate":"Bearer"})
+    try:return jwt.JWT().decode(token, OctetJWK(key=settings.secret_key.encode() if isinstance(settings.secret_key, str) else settings.secret_key))
+    except Exception as e:raise HTTPException(status.HTTP_401_UNAUTHORIZED,f"Invalid or expired token: {str(e)}",headers={"WWW-Authenticate":"Bearer"})
 
 async def get_current_user(credentials:Optional[HTTPAuthorizationCredentials]=Depends(security))->Dict[str,Any]:
     if not credentials:raise HTTPException(status.HTTP_401_UNAUTHORIZED,"Missing authorization bearer token",headers={"WWW-Authenticate":"Bearer"})
