@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.43.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -95,3 +99,11 @@ Partial code published for continued development. Known issues: STATUS.md.
 ### Fixed
 - **Broken LLM advisory path**: `POST /imports/analyze?explain=true` imported a `generate_advisory` function that did not exist in `services/advisory.py`, causing an `ImportError` at runtime. Added the `generate_advisory` async wrapper (builds advisor from operator settings, calls `explain_imports`) and fixed the router to `await` it. When `LLM_API_KEY` is absent, the endpoint returns a clear "LLM advisory disabled" notice grounded in actual configuration rather than crashing.
 - **Version desynchronization**: `pyproject.toml` and `frontend/package.json`/`package-lock.json` were pinned to 1.26.0 while `VERSION` was 1.29.0. Synchronized all metadata to 1.29.0.
+
+## 1.43.1 — work-in-progress checkpoint
+
+### Added
+- **Frontend Delete Integration**: Added Delete button for saved import analyses in the Import Analysis page. The `DELETE /imports/analyze/saved/{id}` backend endpoint was already implemented; the frontend now includes a delete confirmation button that calls the API and refreshes the saved analyses list.
+
+### Tests
+- Frontend: manual verification of delete functionality (button click confirms deletion and list updates)

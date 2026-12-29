@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react"
 import { useAuth } from "../hooks"
-import { ResolutionReport, analyzeImports, saveImportAnalysis, listSavedImportAnalyses, ImportRecordResponse } from "../api"
+import { ResolutionReport, analyzeImports, saveImportAnalysis, listSavedImportAnalyses, deleteSavedImportAnalysis, ImportRecordResponse } from "../api"
 
 export const ImportAnalysis: React.FC = () => {
   const { isAuthenticated } = useAuth()
@@ -115,6 +115,17 @@ export const ImportAnalysis: React.FC = () => {
                         className="btn btn-primary text-sm"
                       >
                         Load
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (window.confirm("Delete this saved analysis?")) {
+                            deleteSavedImportAnalysis(analysis.id)
+                            fetchSavedAnalyses()
+                          }
+                        }}
+                        className="btn btn-danger text-sm ml-2"
+                      >
+                        Delete
                       </button>
                     </td>
                   </tr>
