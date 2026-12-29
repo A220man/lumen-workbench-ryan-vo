@@ -54,3 +54,7 @@ export interface ImportRecordResponse {
 
 export const listSavedImportAnalyses = async (): Promise<ImportRecordResponse[]> =>
   (await api.get("/imports/analyze/saved")).data
+
+// Import Analysis delete
+export const deleteSavedImportAnalysis = async (id: number): Promise<void> =>
+  (await api.delete(`/imports/analyze/saved/${id}`)).data
